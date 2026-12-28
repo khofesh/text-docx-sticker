@@ -1,4 +1,4 @@
-# make_stickers
+# test-docx-sticker
 
 Print a list of names onto a 3 × 4 sticker sheet. Reads a plain text file and writes a print-ready `.docx`.
 
@@ -14,13 +14,16 @@ Print a list of names onto a 3 × 4 sticker sheet. Reads a plain text file and w
 
 ## Requirements
 
-- Python 3.8+
-- [python-docx](https://pypi.org/project/python-docx/)
-- Pillow (optional, gives more accurate text fitting)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- Python 3.13+ (uv downloads it if it is missing)
+
+Dependencies ([python-docx](https://pypi.org/project/python-docx/) and [Pillow](https://pypi.org/project/pillow/)) are declared in `pyproject.toml` and pinned in `uv.lock`. Install them with:
 
 ```
-pip install python-docx pillow
+uv sync
 ```
+
+This step is optional: `uv run` creates the environment and installs the dependencies on first use.
 
 ## Quick start
 
@@ -37,7 +40,7 @@ pip install python-docx pillow
 2. **Calibrate first** (see below), then generate:
 
    ```
-   python make_stickers.py names.txt
+   uv run main.py names.txt
    ```
 
    Output: `names_stickers.docx` next to the input file. Open it in Word and print.
@@ -47,7 +50,7 @@ pip install python-docx pillow
 The default sticker dimensions are estimates. To verify them:
 
 ```
-python make_stickers.py --calibrate -o calibration.docx
+uv run main.py --calibrate -o calibration.docx
 ```
 
 Print the result on plain paper, lay it over a real sticker sheet and hold both up to the light. If the outlines don't match the stickers, measure your sheet with a ruler and adjust the geometry (see [Sheet geometry](#sheet-geometry)). Once it lines up, you never need to repeat this.
@@ -76,15 +79,15 @@ Examples:
 
 ```
 # sheet already has 4 stickers used, 3 copies of each name, uppercase
-python make_stickers.py names.txt --start 5 --copies 3 --upper
+uv run main.py names.txt --start 5 --copies 3 --upper
 
 # printer won't accept a custom paper size: use A5 and nudge after a test print
-python make_stickers.py names.txt --page a5 --offset-x 0.3 --offset-y 0.1
+uv run main.py names.txt --page a5 --offset-x 0.3 --offset-y 0.1
 ```
 
 ## Sheet geometry
 
-All values are in centimetres. Defaults live in the `SHEET` dictionary at the top of `make_stickers.py`, and each can be overridden on the command line (underscores become hyphens).
+All values are in centimetres. Defaults live in the `SHEET` dictionary at the top of `main.py`, and each can be overridden on the command line (underscores become hyphens).
 
 | Setting                      | Default     | Meaning                                                     |
 | ---------------------------- | ----------- | ----------------------------------------------------------- |
@@ -95,7 +98,7 @@ All values are in centimetres. Defaults live in the `SHEET` dictionary at the to
 | `sheet_w` / `sheet_h`        | 20.0 / 13.6 | Whole backing sheet (used as page size with `--page sheet`) |
 
 ```
-python make_stickers.py names.txt --label-w 6.3 --label-h 3.0 --gap-x 0.2
+uv run main.py names.txt --label-w 6.3 --label-h 3.0 --gap-x 0.2
 ```
 
 ## Printing tips
@@ -110,22 +113,32 @@ python make_stickers.py names.txt --label-w 6.3 --label-h 3.0 --gap-x 0.2
 
 For each name the script measures text width (Arial or a metric-compatible font such as Liberation Sans) and picks the largest size, up to `--max-size`, that fits within the sticker minus a 2 mm padding. A two-line layout is used only when it allows a font at least 25% larger than a single line. Sizes are rounded down to half-points. Names that would need less than `--min-size` print a warning.
 
-Without Pillow or a TrueType font, a rough per-character estimate is used and a note is printed; results are still usable but may be slightly off.
+Without a TrueType font, a rough per-character estimate is used and a note is printed; results are still usable but may be slightly off.
 
 ## Troubleshooting
 
-| Problem                                     | Fix                                                                                                             |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Text is off-centre or crosses sticker edges | Re-check measurements with `--calibrate`; nudge with `--offset-x/y`                                             |
-| An extra blank page appears                 | The grid doesn't fit the page height; the script prints a warning. Reduce `--offset-y` or use a taller `--page` |
-| A name is tiny                              | Shorten it, or split with `                                                                                     | ` so each line gets more room |
-| Font looks different from Arial             | The font isn't installed on the machine opening the docx; pass `--font` with an installed one                   |
+| Problem | Fix |
+| --- | --- |
+| Text is off-centre or crosses sticker edges | Re-check measurements with `--calibrate`; nudge with `--offset-x/y` |
+| An extra blank page appears | The grid doesn't fit the page height; the script prints a warning. Reduce `--offset-y` or use a taller `--page` |
+| A name is tiny | Shorten it, or split it with a `\|` so each line gets more room |
+| Font looks different from Arial | The font isn't installed on the machine opening the docx; pass `--font` with an installed one |
+| `import docx` fails or behaves oddly | Make sure the old `docx` package isn't installed (it conflicts with `python-docx`), then run `uv sync --reinstall-package python-docx` |
+
+## Updating dependencies
+
+```
+uv lock --upgrade
+uv sync
+```
 
 ## Project layout
 
 ```
-make_stickers.py   the program (single file)
-names.txt          sample input
+main.py            the program (single file)
+pyproject.toml     project metadata and dependencies
+uv.lock            pinned dependency versions
 calibration.docx   sample calibration page
-sample.docx        sample output
 ```
+
+`names.txt` and `names_stickers.docx` are git-ignored, so create your own `names.txt` as shown in [Quick start](#quick-start).

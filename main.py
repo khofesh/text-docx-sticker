@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-make_stickers.py - print names onto a 3 x 4 sticker sheet, as a .docx
+main.py - print names onto a 3 x 4 sticker sheet, as a .docx
 
 Usage
 -----
-    python make_stickers.py names.txt                  # -> names_stickers.docx
-    python make_stickers.py names.txt -o out.docx
-    python make_stickers.py --calibrate -o calib.docx  # outlines + numbers, print on plain paper first
+    uv run main.py names.txt                  # -> names_stickers.docx
+    uv run main.py names.txt -o out.docx
+    uv run main.py --calibrate -o calib.docx  # outlines + numbers, print on plain paper first
 
 names.txt: one name per line.
     - blank lines and lines starting with '#' are ignored
@@ -24,7 +24,7 @@ Useful options
     --grid          draw label outlines (alignment testing)
 
 Sheet geometry lives in SHEET below (cm). Measure your sheet and edit it once.
-Requires: python-docx (pip install python-docx). Pillow is optional (more accurate font fitting).
+Requires: python-docx and Pillow (installed by uv from pyproject.toml).
 """
 import argparse
 import sys
